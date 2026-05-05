@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Rencana Penarikan Dana – BPS Kab. Bangka Barat 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --border: #e0e4ea;
+    --text: #1a1d23;
+    --muted: #6b7280;
+    --accent: #1a56db;
+    --success: #0e9f6e;
+    --warning: #d97706;
+    --danger: #e02424;
+    --subbag: #1a56db;
+    --sosial: #0e9f6e;
+    --produksi: #d97706;
+    --distribusi: #7c3aed;
+    --nerwilis: #0891b2;
+    --pti: #db2777;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #1a56db 0%, #1e3a8a 100%);
+    color: white;
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    box-shadow: 0 2px 12px rgba(26,86,219,0.3);
+  }
+  .header-left { display: flex; align-items: center; gap: 16px; }
+  .logo-circle {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 700; letter-spacing: -1px;
+    border: 2px solid rgba(255,255,255,0.3);
+  }
+  .header h1 { font-size: 18px; font-weight: 700; margin-bottom: 2px; }
+  .header p { font-size: 12px; opacity: 0.8; }
+  .header-right { text-align: right; }
+  .header-right .total-label { font-size: 11px; opacity: 0.75; text-transform: uppercase; letter-spacing: 0.05em; }
+  .header-right .total-amount { font-size: 22px; font-weight: 700; }
+
+  /* NAV TABS */
+  .nav-tabs {
+    background: white;
+    padding: 0 32px;
+    display: flex;
+    gap: 0;
+    border-bottom: 2px solid var(--border);
+    overflow-x: auto;
+  }
+  .tab-btn {
+    padding: 14px 20px;
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+  }
+
+  /* MAIN CONTENT */
+  .content { padding: 24px 32px; max-width: 1400px; margin: 0 auto; }
+
+  /* SUMMARY CARDS */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .summary-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    border: 1px solid var(--border);
+    border-left: 4px solid;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .summary-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.08); }
+  .card-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 6px; }
+  .card-amount { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+  .card-sub { font-size: 11px; color: var(--muted); }
+  .progress-mini { height: 4px; border-radius: 4px; background: #e8ecf0; margin-top: 10px; overflow: hidden; }
+  .progress-mini-fill { height: 100%; border-radius: 4px; transition: width 0.6s ease; }
+
+  /* CHARTS ROW */
+  .charts-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 900px) { .charts-row { grid-template-columns: 1fr; } }
+  .chart-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    border: 1px solid var(--border);
+  }
+  .chart-card h3 { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 16px; }
+  .chart-legend {
+    display: flex; flex-wrap: wrap; gap: 10px 16px;
+    margin-bottom: 14px; font-size: 11px; color: var(--muted);
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+  /* TEAM TABLE */
+  .table-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .table-header {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  }
+  .table-header h3 { font-size: 15px; font-weight: 700; }
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 700px; }
+  thead tr { background: #f8fafc; }
+  th {
+    padding: 10px 16px; font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted);
+    text-align: left; border-bottom: 1px solid var(--border);
+  }
+  th.right, td.right { text-align: right; }
+  td {
+    padding: 14px 16px; font-size: 13px; border-bottom: 1px solid #f1f5f9;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f8fafc; }
+  .team-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 600; padding: 4px 10px;
+    border-radius: 20px; white-space: nowrap;
+  }
+  .badge-dot { width: 7px; height: 7px; border-radius: 50%; }
+
+  /* PROGRESS BAR */
+  .progress-bar-wrap {
+    display: flex; align-items: center; gap: 10px; min-width: 160px;
+  }
+  .progress-bar {
+    flex: 1; height: 6px; background: #e8ecf0;
+    border-radius: 6px; overflow: hidden;
+  }
+  .progress-bar-fill { height: 100%; border-radius: 6px; transition: width 0.8s ease; }
+  .pct-label { font-size: 11px; font-weight: 600; min-width: 32px; text-align: right; }
+
+  /* STATUS CHIP */
+  .status-chip {
+    padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600;
+  }
+  .status-on-track { background: #d1fae5; color: #065f46; }
+  .status-warning { background: #fef3c7; color: #92400e; }
+  .status-critical { background: #fee2e2; color: #991b1b; }
+
+  /* DETAIL PANEL */
+  .detail-section { margin-bottom: 24px; }
+  .detail-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px;
+  }
+  .detail-card {
+    background: var(--card); border-radius: var(--radius);
+    border: 1px solid var(--border); padding: 18px 20px;
+    border-top: 4px solid;
+  }
+  .detail-card h4 { font-size: 13px; font-weight: 700; margin-bottom: 14px; }
+  .detail-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 7px 0; font-size: 12px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-row .label { color: var(--muted); }
+  .detail-row .val { font-weight: 600; }
+
+  /* MONTH PLAN */
+  .month-grid {
+    display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; margin-top: 12px;
+  }
+  .month-cell {
+    text-align: center; padding: 6px 2px;
+    border-radius: 6px; font-size: 10px; font-weight: 600;
+    border: 1px solid var(--border);
+  }
+  .month-label { font-size: 9px; color: var(--muted); margin-bottom: 2px; }
+  .month-amount { font-size: 9px; font-weight: 700; }
+
+  /* UPDATE FORM */
+  .update-section {
+    background: var(--card); border-radius: var(--radius);
+    border: 1px solid var(--border); padding: 20px 22px; margin-bottom: 24px;
+  }
+  .update-section h3 { font-size: 15px; font-weight: 700; margin-bottom: 16px; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .form-group label { font-size: 11px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .form-group select, .form-group input {
+    width: 100%; padding: 8px 12px; border: 1px solid var(--border);
+    border-radius: var(--radius-sm); font-size: 13px; background: var(--bg);
+    color: var(--text);
+  }
+  .btn-primary {
+    background: var(--accent); color: white; border: none;
+    padding: 9px 20px; border-radius: var(--radius-sm); font-size: 13px;
+    font-weight: 600; cursor: pointer; transition: background 0.2s;
+    margin-top: 20px;
+  }
+  .btn-primary:hover { background: #1648c4; }
+
+  /* SECTION HIDDEN */
+  .tab-section { display: none; }
+  .tab-section.active { display: block; }
+
+  /* FOOTER */
+  .footer {
+    text-align: center; padding: 20px; font-size: 11px; color: var(--muted);
+    border-top: 1px solid var(--border); margin-top: 10px;
+  }
+
+  /* Print / no scroll */
+  @media print { .nav-tabs, .btn-primary, .update-section { display: none; } }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div class="logo-circle">BPS</div>
+    <div>
+      <h1>Dashboard Rencana Penarikan Dana T.A. 2026</h1>
+      <p>BPS Kabupaten Bangka Barat &nbsp;|&nbsp; DIPA Revisi ke-5 &nbsp;|&nbsp; Update: 9 April 2026</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="total-label">Total Alokasi DIPA</div>
+    <div class="total-amount">Rp 5.919.105.000</div>
+  </div>
+</div>
+
+<!-- NAV TABS -->
+<div class="nav-tabs">
+  <button class="tab-btn active" onclick="switchTab('overview')">Ringkasan</button>
+  <button class="tab-btn" onclick="switchTab('subbag')">
+    <span class="tab-dot" style="background:var(--subbag)"></span> Subbag Umum
+  </button>
+  <button class="tab-btn" onclick="switchTab('sosial')">
+    <span class="tab-dot" style="background:var(--sosial)"></span> Tim Sosial
+  </button>
+  <button class="tab-btn" onclick="switchTab('produksi')">
+    <span class="tab-dot" style="background:var(--produksi)"></span> Tim Produksi
+  </button>
+  <button class="tab-btn" onclick="switchTab('distribusi')">
+    <span class="tab-dot" style="background:var(--distribusi)"></span> Tim Distribusi
+  </button>
+  <button class="tab-btn" onclick="switchTab('nerwilis')">
+    <span class="tab-dot" style="background:var(--nerwilis)"></span> Tim Nerwilis
+  </button>
+  <button class="tab-btn" onclick="switchTab('pti')">
+    <span class="tab-dot" style="background:var(--pti)"></span> Tim PTI
+  </button>
+  <button class="tab-btn" onclick="switchTab('update')">Input Realisasi</button>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="content">
+
+<!-- ===================== OVERVIEW ===================== -->
+<div id="tab-overview" class="tab-section active">
+
+  <!-- Summary Cards -->
+  <div class="summary-grid">
+    <div class="summary-card" style="border-left-color:var(--subbag)">
+      <div class="card-label">Subbag Umum</div>
+      <div class="card-amount" style="color:var(--subbag)">Rp 3.399 Jt</div>
+      <div class="card-sub">Gaji, Operasional & BMN</div>
+      <div class="progress-mini"><div class="progress-mini-fill" style="width:62%;background:var(--subbag)"></div></div>
+      <div class="card-sub" style="margin-top:4px">Realisasi: 62%</div>
+    </div>
+    <div class="summary-card" style="border-left-color:var(--sosial)">
+      <div class="card-label">Tim Sosial</div>
+      <div class="card-amount" style="color:var(--sosial)">Rp 567 Jt</div>
+      <div class="card-sub">Susenas, Sakernas, Podes, Cantik</div>
+      <div class="progress-mini"><div class="progress-mini-fill" style="width:45%;background:var(--sosial)"></div></div>
+      <div class="card-sub" style="margin-top:4px">Realisasi: 45%</div>
+    </div>
+    <div class="summary-card" style="border-left-color:var(--produksi)">
+      <div class="card-label">Tim Produksi</div>
+      <div class="card-amount" style="color:var(--produksi)">Rp 306 Jt</div>
+      <div class="card-sub">SBH, Tanaman Pangan, Hortikultura</div>
+      <div class="progress-mini"><div class="progress-mini-fill" style="width:38%;background:var(--produksi)"></div></div>
+      <div class="card-sub" style="margin-top:4px">Realisasi: 38%</div>
+    </div>
+    <div class="summary-card" style="border-left-color:var(--distribusi)">
+      <div class="card-label">Tim Distribusi</div>
+      <div class="card-amount" style="color:var(--distribusi)">Rp 1.124 Jt</div>
+      <div class="card-sub">SE2026, Stat Harga, Distribusi</div>
+      <div class="progress-mini"><div class="progress-mini-fill" style="width:55%;background:var(--distribusi)"></div></div>
+      <div class="card-sub" style="margin-top:4px">Realisasi: 55%</div>
+    </div>
+    <div class="summary-card" style="border-left-color:var(--nerwilis)">
+      <div class="card-label">Tim Nerwilis</div>
+      <div class="card-amount" style="color:var(--nerwilis)">Rp 447 Jt</div>
+      <div class="card-sub">Stat Harga Konsumen & Inflasi</div>
+      <div class="progress-mini"><div class="progress-mini-fill" style="width:50%;background:var(--nerwilis)"></div></div>
+      <div class="card-sub" style="margin-top:4px">Realisasi: 50%</div>
+    </div>
+    <div class="summary-card" style="border-left-color:var(--pti)">
+      <div class="card-label">Tim PTI</div>
+      <div class="card-amount" style="color:var(--pti)">Rp 75 Jt</div>
+      <div class="card-sub">Sistem Informasi & Diseminasi</div>
+      <div class="progress-mini"><div class="progress-mini-fill" style="width:28%;background:var(--pti)"></div></div>
+      <div class="card-sub" style="margin-top:4px">Realisasi: 28%</div>
+    </div>
+  </div>
+
+  <!-- Charts Row -->
+  <div class="charts-row">
+    <!-- Pie Chart -->
+    <div class="chart-card">
+      <h3>Proporsi Anggaran per Tim</h3>
+      <div class="chart-legend">
+        <span class="legend-item"><span class="legend-dot" style="background:#1a56db"></span>Subbag Umum 57,4%</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#7c3aed"></span>Distribusi 19,0%</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#0891b2"></span>Nerwilis 7,6%</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#0e9f6e"></span>Sosial 9,6%</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#d97706"></span>Produksi 5,2%</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#db2777"></span>PTI 1,3%</span>
+      </div>
+      <div style="position:relative;height:260px;">
+        <canvas id="pieChart" role="img" aria-label="Pie chart proporsi anggaran per tim BPS Bangka Barat 2026">Subbag Umum 57%, Distribusi 19%, Sosial 10%, Nerwilis 8%, Produksi 5%, PTI 1%.</canvas>
+      </div>
+    </div>
+
+    <!-- Progress Bar Chart -->
+    <div class="chart-card">
+      <h3>Progress Realisasi per Tim (%)</h3>
+      <div class="chart-legend">
+        <span class="legend-item"><span class="legend-dot" style="background:#22c55e"></span>Sudah terbayar</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#e2e8f0"></span>Sisa anggaran</span>
+      </div>
+      <div style="position:relative;height:260px;">
+        <canvas id="barChart" role="img" aria-label="Bar chart progress realisasi anggaran per tim 2026">Subbag 62%, Distribusi 55%, Nerwilis 50%, Sosial 45%, Produksi 38%, PTI 28%.</canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Table -->
+  <div class="table-card">
+    <div class="table-header">
+      <h3>Rekap Rencana Penarikan Dana & Realisasi</h3>
+      <span class="status-chip status-on-track">Per 9 April 2026</span>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Tim</th>
+            <th class="right">Pagu Anggaran</th>
+            <th class="right">Rencana Penarikan</th>
+            <th class="right">Sudah Terbayar</th>
+            <th class="right">Sisa</th>
+            <th>Progress</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="mainTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Monthly Plan Chart -->
+  <div class="chart-card" style="margin-bottom:24px">
+    <h3>Rencana Penarikan Dana Bulanan (Juta Rupiah)</h3>
+    <div style="position:relative;height:280px;">
+      <canvas id="monthlyChart" role="img" aria-label="Bar chart rencana penarikan dana bulanan per tim">Rencana penarikan dana per bulan Januari s.d. Desember 2026.</canvas>
+    </div>
+  </div>
+
+</div><!-- /overview -->
+
+
+<!-- ===================== SUBBAG UMUM ===================== -->
+<div id="tab-subbag" class="tab-section">
+  <div class="detail-card" style="border-top-color:var(--subbag);margin-bottom:18px">
+    <h4 style="color:var(--subbag)">Tim Subbagian Umum — Rp 3.399.099.000</h4>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:14px">Program Dukungan Manajemen (2886) – Gaji, Tunjangan, Operasional, BMN</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px">
+      <div style="background:#eff6ff;padding:12px;border-radius:8px">
+        <div style="font-size:10px;color:#1a56db;font-weight:700;margin-bottom:4px">GAJI & TUNJANGAN</div>
+        <div style="font-size:16px;font-weight:700;color:#1e3a8a">Rp 2.777 Jt</div>
+        <div style="font-size:10px;color:var(--muted)">81,7% dari total tim</div>
+      </div>
+      <div style="background:#eff6ff;padding:12px;border-radius:8px">
+        <div style="font-size:10px;color:#1a56db;font-weight:700;margin-bottom:4px">OPERASIONAL</div>
+        <div style="font-size:16px;font-weight:700;color:#1e3a8a">Rp 600 Jt</div>
+        <div style="font-size:10px;color:var(--muted)">17,7% dari total tim</div>
+      </div>
+      <div style="background:#eff6ff;padding:12px;border-radius:8px">
+        <div style="font-size:10px;color:#1a56db;font-weight:700;margin-bottom:4px">BMN & MANAJEMEN</div>
+        <div style="font-size:16px;font-weight:700;color:#1e3a8a">Rp 21 Jt</div>
+        <div style="font-size:10px;color:var(--muted)">0,6% dari total tim</div>
+      </div>
+      <div style="background:#eff6ff;padding:12px;border-radius:8px">
+        <div style="font-size:10px;color:#1a56db;font-weight:700;margin-bottom:4px">REALISASI S.D. APR</div>
+        <div style="font-size:16px;font-weight:700;color:#0e9f6e">62%</div>
+        <div style="font-size:10px;color:var(--muted)">≈ Rp 2.107 Jt</div>
+      </div>
+    </div>
+  </div>
+  <div class="detail-grid">
+    <div class="detail-card" style="border-top-color:var(--subbag)">
+      <h4>Komponen Gaji & Tunjangan</h4>
+      <div class="detail-row"><span class="label">Gaji Pokok PNS</span><span class="val">Rp 919 Jt</span></div>
+      <div class="detail-row"><span class="label">Tunjangan Kinerja</span><span class="val">Rp 1.305 Jt</span></div>
+      <div class="detail-row"><span class="label">Tunjangan Fungsional</span><span class="val">Rp 106 Jt</span></div>
+      <div class="detail-row"><span class="label">Uang Makan PNS</span><span class="val">Rp 162 Jt</span></div>
+      <div class="detail-row"><span class="label">Tunjangan PPh PNS</span><span class="val">Rp 95 Jt</span></div>
+      <div class="detail-row"><span class="label">Uang Lembur</span><span class="val">Rp 53 Jt</span></div>
+      <div class="detail-row"><span class="label">Tunjangan Beras PNS</span><span class="val">Rp 41 Jt</span></div>
+      <div class="detail-row"><span class="label">Lainnya</span><span class="val">Rp 97 Jt</span></div>
+    </div>
+    <div class="detail-card" style="border-top-color:var(--subbag)">
+      <h4>Komponen Operasional Kantor</h4>
+      <div class="detail-row"><span class="label">Jasa Manajemen Building</span><span class="val">Rp 353 Jt</span></div>
+      <div class="detail-row"><span class="label">Honor Operasional Satker</span><span class="val">Rp 49 Jt</span></div>
+      <div class="detail-row"><span class="label">Pemeliharaan Kendaraan</span><span class="val">Rp 65 Jt</span></div>
+      <div class="detail-row"><span class="label">Langganan Listrik</span><span class="val">Rp 30 Jt</span></div>
+      <div class="detail-row"><span class="label">Pemeliharaan Gedung</span><span class="val">Rp 18 Jt</span></div>
+      <div class="detail-row"><span class="label">Perjalanan Dinas</span><span class="val">Rp 14 Jt</span></div>
+      <div class="detail-row"><span class="label">Langganan Internet</span><span class="val">Rp 11 Jt</span></div>
+      <div class="detail-row"><span class="label">Lainnya</span><span class="val">Rp 61 Jt</span></div>
+    </div>
+    <div class="detail-card" style="border-top-color:var(--subbag)">
+      <h4>Rencana Penarikan per Triwulan</h4>
+      <div class="detail-row"><span class="label">TW I (Jan–Mar)</span><span class="val">Rp 849 Jt (25%)</span></div>
+      <div class="detail-row"><span class="label">TW II (Apr–Jun)</span><span class="val">Rp 849 Jt (25%)</span></div>
+      <div class="detail-row"><span class="label">TW III (Jul–Sep)</span><span class="val">Rp 849 Jt (25%)</span></div>
+      <div class="detail-row"><span class="label">TW IV (Okt–Des)</span><span class="val">Rp 852 Jt (25%)</span></div>
+      <div class="detail-row" style="margin-top:6px;padding-top:10px;border-top:2px solid #e8ecf0"><span class="label" style="font-weight:700">Total Pagu</span><span class="val" style="color:var(--subbag)">Rp 3.399 Jt</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SOSIAL ===================== -->
+<div id="tab-sosial" class="tab-section">
+  <div class="detail-card" style="border-top-color:var(--sosial);margin-bottom:18px">
+    <h4 style="color:var(--sosial)">Tim Sosial — Rp 567.238.000</h4>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:14px">Kegiatan 2905, 2906, 2907 – Sakernas, Susenas, Podes, Desa Cantik, DTSEN</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
+      <div style="background:#ecfdf5;padding:12px;border-radius:8px"><div style="font-size:10px;color:#0e9f6e;font-weight:700;margin-bottom:4px">SAKERNAS</div><div style="font-size:15px;font-weight:700;color:#065f46">Rp 124 Jt</div></div>
+      <div style="background:#ecfdf5;padding:12px;border-radius:8px"><div style="font-size:10px;color:#0e9f6e;font-weight:700;margin-bottom:4px">SUSENAS</div><div style="font-size:15px;font-weight:700;color:#065f46">Rp 414 Jt</div></div>
+      <div style="background:#ecfdf5;padding:12px;border-radius:8px"><div style="font-size:10px;color:#0e9f6e;font-weight:700;margin-bottom:4px">PODES & CANTIK</div><div style="font-size:15px;font-weight:700;color:#065f46">Rp 26 Jt</div></div>
+      <div style="background:#ecfdf5;padding:12px;border-radius:8px"><div style="font-size:10px;color:#0e9f6e;font-weight:700;margin-bottom:4px">REALISASI</div><div style="font-size:15px;font-weight:700;color:#0e9f6e">45%</div></div>
+    </div>
+  </div>
+  <div class="detail-grid">
+    <div class="detail-card" style="border-top-color:var(--sosial)">
+      <h4>Sakernas (2905)</h4>
+      <div class="detail-row"><span class="label">Honor Petugas Lapangan Agustus</span><span class="val">Rp 45,6 Jt</span></div>
+      <div class="detail-row"><span class="label">Honor Petugas Lapangan Februari</span><span class="val">Rp 9,1 Jt</span></div>
+      <div class="detail-row"><span class="label">Pelatihan Petugas Agustus</span><span class="val">Rp 21,4 Jt</span></div>
+      <div class="detail-row"><span class="label">Pelatihan Petugas Februari</span><span class="val">Rp 6,9 Jt</span></div>
+      <div class="detail-row"><span class="label">Transportasi & Pengawasan</span><span class="val">Rp 5,1 Jt</span></div>
+      <div class="detail-row"><span class="label">Konsultasi Teknis ke Provinsi</span><span class="val">Rp 2,1 Jt</span></div>
+    </div>
+    <div class="detail-card" style="border-top-color:var(--sosial)">
+      <h4>Susenas (2906)</h4>
+      <div class="detail-row"><span class="label">Honor Petugas Maret</span><span class="val">Rp 94,3 Jt</span></div>
+      <div class="detail-row"><span class="label">Honor Petugas September</span><span class="val">Rp 17 Jt</span></div>
+      <div class="detail-row"><span class="label">Honor Petugas Seruti</span><span class="val">Rp 56,2 Jt</span></div>
+      <div class="detail-row"><span class="label">Pelatihan Maret (Fullboard)</span><span class="val">Rp 65,5 Jt</span></div>
+      <div class="detail-row"><span class="label">Pelatihan September</span><span class="val">Rp 9,0 Jt</span></div>
+      <div class="detail-row"><span class="label">Pencetakan Dokumen & ATK</span><span class="val">Rp 46,6 Jt</span></div>
+    </div>
+    <div class="detail-card" style="border-top-color:var(--sosial)">
+      <h4>Podes & Desa Cantik (2907)</h4>
+      <div class="detail-row"><span class="label">Pendataan Potensi Desa</span><span class="val">Rp 14,4 Jt</span></div>
+      <div class="detail-row"><span class="label">Stat Ketahanan Sosial</span><span class="val">Rp 0,5 Jt</span></div>
+      <div class="detail-row"><span class="label">Pembinaan Desa Cantik</span><span class="val">Rp 11,3 Jt</span></div>
+      <div class="detail-row"><span class="label">DTSEN 2026</span><span class="val">Rp 2,8 Jt</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== PRODUKSI ===================== -->
+<div id="tab-produksi" class="tab-section">
+  <div class="detail-card" style="border-top-color:var(--produksi);margin-bottom:18px">
+    <h4 style="color:var(--produksi)">Tim Produksi — Rp 305.553.000</h4>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:14px">Kegiatan 2909, 2910 – Peternakan/Perikanan, Tanaman Pangan, Hortikultura & Perkebunan</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
+      <div style="background:#fffbeb;padding:12px;border-radius:8px"><div style="font-size:10px;color:#d97706;font-weight:700;margin-bottom:4px">PETERNAKAN/IKAN</div><div style="font-size:15px;font-weight:700;color:#92400e">Rp 62 Jt</div></div>
+      <div style="background:#fffbeb;padding:12px;border-radius:8px"><div style="font-size:10px;color:#d97706;font-weight:700;margin-bottom:4px">TAN. PANGAN</div><div style="font-size:15px;font-weight:700;color:#92400e">Rp 105 Jt</div></div>
+      <div style="background:#fffbeb;padding:12px;border-radius:8px"><div style="font-size:10px;color:#d97706;font-weight:700;margin-bottom:4px">HORTI & KEBUN</div><div style="font-size:15px;font-weight:700;color:#92400e">Rp 76 Jt</div></div>
+      <div style="background:#fffbeb;padding:12px;border-radius:8px"><div style="font-size:10px;color:#d97706;font-weight:700;margin-bottom:4px">SBH 2027 PERSIAPAN</div><div style="font-size:15px;font-weight:700;color:#92400e">Rp 63 Jt</div></div>
+    </div>
+  </div>
+  <div class="detail-grid">
+    <div class="detail-card" style="border-top-color:var(--produksi)">
+      <h4>Peternakan, Perikanan & Kehutanan (2909)</h4>
+      <div class="detail-row"><span class="label">Honor Survei Kesejahteraan Petani</span><span class="val">Rp 37,9 Jt</span></div>
+      <div class="detail-row"><span class="label">Honor Laporan Pemotongan Ternak</span><span class="val">Rp 4,2 Jt</span></div>
+      <div class="detail-row"><span class="label">Honor Perusahaan Budidaya Ikan</span><span class="val">Rp 2,1 Jt</span></div>
+      <div class="detail-row"><span class="label">Pelatihan Petugas SKP</span><span class="val">Rp 8,4 Jt</span></div>
+      <div class="detail-row"><span class="label">Pengumpulan Data Lapangan</span><span class="val">Rp 2,9 Jt</span></div>
+      <div class="detail-row"><span class="label">Diseminasi & Evaluasi</span><span class="val">Rp 1,4 Jt</span></div>
+    </div>
+    <div class="detail-card" style="border-top-color:var(--produksi)">
+      <h4>Statistik Tanaman Pangan (2910)</h4>
+      <div class="detail-row"><span class="label">Honor KSA Padi (396 Segmen)</span><span class="val">Rp 44,7 Jt</span></div>
+      <div class="detail-row"><span class="label">Honor KSA Jagung (192 Segmen)</span><span class="val">Rp 11,1 Jt</span></div>
+      <div class="detail-row"><span class="label">Honor Ubinan Padi</span><span class="val">Rp 6,5 Jt</span></div>
+      <div class="detail-row"><span class="label">Honor Ubinan Palawija</span><span class="val">Rp 5,7 Jt</span></div>
+      <div class="detail-row"><span class="label">Paket Data Pengumpulan KSA</span><span class="val">Rp 6,5 Jt</span></div>
+      <div class="detail-row"><span class="label">Biaya Responden Ubinan</span><span class="val">Rp 8,6 Jt</span></div>
+    </div>
+    <div class="detail-card" style="border-top-color:var(--produksi)">
+      <h4>Hortikultura & Perkebunan (2910)</h4>
+      <div class="detail-row"><span class="label">Honor Indeks Komstrat</span><span class="val">Rp 12,8 Jt</span></div>
+      <div class="detail-row"><span class="label">Honor Survei Perkebunan Bulanan</span><span class="val">Rp 7,7 Jt</span></div>
+      <div class="detail-row"><span class="label">Honor Produksi Hortikultura</span><span class="val">Rp 3,6 Jt</span></div>
+      <div class="detail-row"><span class="label">Pelatihan & Persiapan</span><span class="val">Rp 19,7 Jt</span></div>
+      <div class="detail-row"><span class="label">Pengumpulan & Paket Data</span><span class="val">Rp 5,7 Jt</span></div>
+      <div class="detail-row"><span class="label">Konsultasi Provinsi</span><span class="val">Rp 7,0 Jt</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== DISTRIBUSI ===================== -->
+<div id="tab-distribusi" class="tab-section">
+  <div class="detail-card" style="border-top-color:var(--distribusi);margin-bottom:18px">
+    <h4 style="color:var(--distribusi)">Tim Distribusi — Rp 1.124.530.000</h4>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:14px">Kegiatan 2902 – Statistik Distribusi & SENSUS EKONOMI 2026</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
+      <div style="background:#f5f3ff;padding:12px;border-radius:8px"><div style="font-size:10px;color:#7c3aed;font-weight:700;margin-bottom:4px">SENSUS EKONOMI</div><div style="font-size:15px;font-weight:700;color:#4c1d95">Rp 755 Jt</div></div>
+      <div style="background:#f5f3ff;padding:12px;border-radius:8px"><div style="font-size:10px;color:#7c3aed;font-weight:700;margin-bottom:4px">DIREKTIF PRESIDEN</div><div style="font-size:15px;font-weight:700;color:#4c1d95">Rp 368 Jt</div></div>
+      <div style="background:#f5f3ff;padding:12px;border-radius:8px"><div style="font-size:10px;color:#7c3aed;font-weight:700;margin-bottom:4px">STAT DISTRIBUSI</div><div style="font-size:15px;font-weight:700;color:#4c1d95">Rp 1,5 Jt</div></div>
+      <div style="background:#f5f3ff;padding:12px;border-radius:8px"><div style="font-size:10px;color:#7c3aed;font-weight:700;margin-bottom:4px">REALISASI</div><div style="font-size:15px;font-weight:700;color:#7c3aed">55%</div></div>
+    </div>
+  </div>
+  <div class="detail-grid">
+    <div class="detail-card" style="border-top-color:var(--distribusi)">
+      <h4>Pelaksanaan SE2026 (Subkomp 530)</h4>
+      <div class="detail-row"><span class="label">Fullboard Pelatihan Petugas (591 OP)</span><span class="val">Rp 462 Jt</span></div>
+      <div class="detail-row"><span class="label">Perjalanan Pelatihan (193 OP)</span><span class="val">Rp 99 Jt</span></div>
+      <div class="detail-row"><span class="label">Honor Tim Pelaksana</span><span class="val">Rp 45 Jt</span></div>
+      <div class="detail-row"><span class="label">ATK & Komputer Supplies</span><span class="val">Rp 26,5 Jt</span></div>
+      <div class="detail-row"><span class="label">Asuransi Petugas (423 OB)</span><span class="val">Rp 11,5 Jt</span></div>
+      <div class="detail-row"><span class="label">Pengawasan Lapangan</span><span class="val">Rp 5,2 Jt</span></div>
+    </div>
+    <div class="detail-card" style="border-top-color:var(--distribusi)">
+      <h4>Direktif Presiden SE2026 (FAN)</h4>
+      <div class="detail-row"><span class="label">Transport Pertemuan Petugas (700 OK)</span><span class="val">Rp 119 Jt</span></div>
+      <div class="detail-row"><span class="label">Transport Penunjuk Jalan (806 OK)</span><span class="val">Rp 137 Jt</span></div>
+      <div class="detail-row"><span class="label">Konsumsi Rapat Tim Kab/Kota</span><span class="val">Rp 46,9 Jt</span></div>
+      <div class="detail-row"><span class="label">Biaya Paket Data (438 OB)</span><span class="val">Rp 43,8 Jt</span></div>
+      <div class="detail-row"><span class="label">Honor Pengajar Pelatihan</span><span class="val">Rp 21 Jt</span></div>
+    </div>
+    <div class="detail-card" style="border-top-color:var(--distribusi)">
+      <h4>Persiapan SE2026</h4>
+      <div class="detail-row"><span class="label">Penetapan Wilkerstat (524)</span><span class="val">Rp 24,6 Jt</span></div>
+      <div class="detail-row"><span class="label">Penerapan Prelist SBR (529)</span><span class="val">Rp 7,2 Jt</span></div>
+      <div class="detail-row"><span class="label">Task Force CAWI (210 OK)</span><span class="val">Rp 35,7 Jt</span></div>
+      <div class="detail-row"><span class="label">Publisitas SE2026 (523)</span><span class="val">Rp 16 Jt</span></div>
+      <div class="detail-row"><span class="label">Diseminasi SE2026 (535)</span><span class="val">Rp 5 Jt</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== NERWILIS ===================== -->
+<div id="tab-nerwilis" class="tab-section">
+  <div class="detail-card" style="border-top-color:var(--nerwilis);margin-bottom:18px">
+    <h4 style="color:var(--nerwilis)">Tim Nerwilis — Rp 447.262.000</h4>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:14px">Kegiatan 2898, 2899, 2903 – Neraca Pengeluaran, Neraca Produksi, Statistik Harga & Inflasi</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
+      <div style="background:#ecfeff;padding:12px;border-radius:8px"><div style="font-size:10px;color:#0891b2;font-weight:700;margin-bottom:4px">STAT HARGA & INFLASI</div><div style="font-size:15px;font-weight:700;color:#164e63">Rp 446 Jt</div></div>
+      <div style="background:#ecfeff;padding:12px;border-radius:8px"><div style="font-size:10px;color:#0891b2;font-weight:700;margin-bottom:4px">NERACA PENGELUARAN</div><div style="font-size:15px;font-weight:700;color:#164e63">Rp 12 Jt</div></div>
+      <div style="background:#ecfeff;padding:12px;border-radius:8px"><div style="font-size:10px;color:#0891b2;font-weight:700;margin-bottom:4px">NERACA PRODUKSI</div><div style="font-size:15px;font-weight:700;color:#164e63">Rp 17 Jt</div></div>
+      <div style="background:#ecfeff;padding:12px;border-radius:8px"><div style="font-size:10px;color:#0891b2;font-weight:700;margin-bottom:4px">REALISASI</div><div style="font-size:15px;font-weight:700;color:#0891b2">50%</div></div>
+    </div>
+  </div>
+  <div class="detail-grid">
+    <div class="detail-card" style="border-top-color:var(--nerwilis)">
+      <h4>Statistik Harga – Inflasi (2903.QMA)</h4>
+      <div class="detail-row"><span class="label">Honor Survei HK (semua jenis)</span><span class="val">Rp 91 Jt</span></div>
+      <div class="detail-row"><span class="label">Transport Pemeriksaan SHK</span><span class="val">Rp 10,7 Jt</span></div>
+      <div class="detail-row"><span class="label">ATK & Supplies Kab/Kota</span><span class="val">Rp 9,4 Jt</span></div>
+      <div class="detail-row"><span class="label">Evaluasi Pengumpulan SHK</span><span class="val">Rp 10,1 Jt</span></div>
+      <div class="detail-row"><span class="label">Konsumsi BRS Inflasi (480 OK)</span><span class="val">Rp 9,1 Jt</span></div>
+      <div class="detail-row"><span class="label">Konsultasi Teknis ke Provinsi (22x)</span><span class="val">Rp 15,4 Jt</span></div>
+    </div>
+    <div class="detail-card" style="border-top-color:var(--nerwilis)">
+      <h4>Stat Harga – Lainnya (2903.BMA)</h4>
+      <div class="detail-row"><span class="label">SBH 2027 – Persiapan Pelatihan</span><span class="val">Rp 169,9 Jt</span></div>
+      <div class="detail-row"><span class="label">SBH 2027 – Pengumpulan Data</span><span class="val">Rp 3,7 Jt</span></div>
+      <div class="detail-row"><span class="label">Pelatihan Petugas SHKK & Perdagangan</span><span class="val">Rp 14,5 Jt</span></div>
+      <div class="detail-row"><span class="label">Rekonsiliasi Data IKK</span><span class="val">Rp 3,6 Jt</span></div>
+      <div class="detail-row"><span class="label">Evaluasi & Diseminasi</span><span class="val">Rp 2,9 Jt</span></div>
+    </div>
+    <div class="detail-card" style="border-top-color:var(--nerwilis)">
+      <h4>Neraca Produksi (2899) & Pengeluaran (2898)</h4>
+      <div class="detail-row"><span class="label">Honor Petugas SKNP & SKTNP Jasa</span><span class="val">Rp 4,1 Jt</span></div>
+      <div class="detail-row"><span class="label">Pelatihan Petugas Neraca Produksi</span><span class="val">Rp 7,4 Jt</span></div>
+      <div class="detail-row"><span class="label">Paket Meeting Neraca Produksi</span><span class="val">Rp 2,2 Jt</span></div>
+      <div class="detail-row"><span class="label">Konsultasi Teknis Provinsi</span><span class="val">Rp 2,8 Jt</span></div>
+      <div class="detail-row"><span class="label">Honor SKLNP & SKSPPI</span><span class="val">Rp 5,3 Jt</span></div>
+      <div class="detail-row"><span class="label">Neraca Pengeluaran (SKLNPT,SKPS)</span><span class="val">Rp 12,3 Jt</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== PTI ===================== -->
+<div id="tab-pti" class="tab-section">
+  <div class="detail-card" style="border-top-color:var(--pti);margin-bottom:18px">
+    <h4 style="color:var(--pti)">Tim PTI (Pengembangan TI) — Rp 75.522.000</h4>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:14px">Kegiatan 2896, 2897, 2900, 2901, 2904, 2908 – Diseminasi, Sistem Informasi, Statistik Keuangan, Industri</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
+      <div style="background:#fdf2f8;padding:12px;border-radius:8px"><div style="font-size:10px;color:#db2777;font-weight:700;margin-bottom:4px">STAT INDUSTRI</div><div style="font-size:15px;font-weight:700;color:#831843">Rp 57 Jt</div></div>
+      <div style="background:#fdf2f8;padding:12px;border-radius:8px"><div style="font-size:10px;color:#db2777;font-weight:700;margin-bottom:4px">STAT KEUANGAN</div><div style="font-size:15px;font-weight:700;color:#831843">Rp 43 Jt</div></div>
+      <div style="background:#fdf2f8;padding:12px;border-radius:8px"><div style="font-size:10px;color:#db2777;font-weight:700;margin-bottom:4px">SISTEM INFORMASI</div><div style="font-size:15px;font-weight:700;color:#831843">Rp 7,9 Jt</div></div>
+      <div style="background:#fdf2f8;padding:12px;border-radius:8px"><div style="font-size:10px;color:#db2777;font-weight:700;margin-bottom:4px">REALISASI</div><div style="font-size:15px;font-weight:700;color:#db2777">28%</div></div>
+    </div>
+  </div>
+  <div class="detail-grid">
+    <div class="detail-card" style="border-top-color:var(--pti)">
+      <h4>Statistik Industri (2904)</h4>
+      <div class="detail-row"><span class="label">Honor IMK Tahunan & Triwulanan</span><span class="val">Rp 24,5 Jt</span></div>
+      <div class="detail-row"><span class="label">Honor Survei Konstruksi</span><span class="val">Rp 2,4 Jt</span></div>
+      <div class="detail-row"><span class="label">Honor Perusahaan Pertambangan</span><span class="val">Rp 1,6 Jt</span></div>
+      <div class="detail-row"><span class="label">Honor Industri Besar & Manufaktur</span><span class="val">Rp 5,7 Jt</span></div>
+      <div class="detail-row"><span class="label">Transport Pemeriksaan Lapangan</span><span class="val">Rp 5,1 Jt</span></div>
+      <div class="detail-row"><span class="label">Pelatihan & ATK</span><span class="val">Rp 7,3 Jt</span></div>
+    </div>
+    <div class="detail-card" style="border-top-color:var(--pti)">
+      <h4>Statistik Keuangan & Pariwisata (2908)</h4>
+      <div class="detail-row"><span class="label">Honor Akomodasi Bulanan (171 Dok)</span><span class="val">Rp 11,6 Jt</span></div>
+      <div class="detail-row"><span class="label">Honor Listing Makan Minum UMK</span><span class="val">Rp 4,4 Jt</span></div>
+      <div class="detail-row"><span class="label">Honor Usaha Penyedia Makan (137 Dok)</span><span class="val">Rp 8,1 Jt</span></div>
+      <div class="detail-row"><span class="label">Honor Lembaga Keuangan (Koperasi)</span><span class="val">Rp 1,6 Jt</span></div>
+      <div class="detail-row"><span class="label">Pelatihan Jasa Pariwisata & Keuangan</span><span class="val">Rp 8,2 Jt</span></div>
+      <div class="detail-row"><span class="label">Biaya Pulsa Petugas Pariwisata</span><span class="val">Rp 1,2 Jt</span></div>
+    </div>
+    <div class="detail-card" style="border-top-color:var(--pti)">
+      <h4>Diseminasi & Pengembangan Sistem (2896/2897/2900/2901)</h4>
+      <div class="detail-row"><span class="label">Software Perwajahan Publikasi</span><span class="val">Rp 7,9 Jt</span></div>
+      <div class="detail-row"><span class="label">Laporan Diseminasi & SKD</span><span class="val">Rp 3,0 Jt</span></div>
+      <div class="detail-row"><span class="label">Pembinaan Statistik Sektoral</span><span class="val">Rp 2,5 Jt</span></div>
+      <div class="detail-row"><span class="label">Pengembangan Metodologi</span><span class="val">Rp 1,0 Jt</span></div>
+      <div class="detail-row"><span class="label">Analisis Pengembangan Statistik</span><span class="val">Rp 0,2 Jt</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== UPDATE ===================== -->
+<div id="tab-update" class="tab-section">
+  <div class="update-section">
+    <h3>Input Realisasi & Rencana Penarikan Dana</h3>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:16px">Gunakan form ini untuk memperbarui progres realisasi anggaran masing-masing tim secara manual.</p>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Nama Tim</label>
+        <select id="teamSelect">
+          <option value="subbag">Subbag Umum</option>
+          <option value="sosial">Tim Sosial</option>
+          <option value="produksi">Tim Produksi</option>
+          <option value="distribusi">Tim Distribusi</option>
+          <option value="nerwilis">Tim Nerwilis</option>
+          <option value="pti">Tim PTI</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Bulan</label>
+        <select id="bulanSelect">
+          <option>Januari</option><option>Februari</option><option>Maret</option>
+          <option>April</option><option>Mei</option><option>Juni</option>
+          <option>Juli</option><option>Agustus</option><option>September</option>
+          <option>Oktober</option><option>November</option><option>Desember</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Realisasi (Rp Juta)</label>
+        <input type="number" id="realisasiInput" placeholder="contoh: 45.5" step="0.1" />
+      </div>
+      <div class="form-group">
+        <label>Rencana Bulan Berikutnya (Rp Juta)</label>
+        <input type="number" id="rencanaBulDepan" placeholder="contoh: 60" step="0.1" />
+      </div>
+      <div class="form-group">
+        <label>Keterangan</label>
+        <input type="text" id="keteranganInput" placeholder="Honor petugas, pelatihan, dll." />
+      </div>
+    </div>
+    <button class="btn-primary" onclick="simpanUpdate()">Simpan Update ↗</button>
+  </div>
+
+  <div class="table-card">
+    <div class="table-header"><h3>Log Realisasi</h3></div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Waktu Input</th>
+            <th>Tim</th>
+            <th>Bulan</th>
+            <th class="right">Realisasi (Jt)</th>
+            <th class="right">Rencana Bln Depan (Jt)</th>
+            <th>Keterangan</th>
+          </tr>
+        </thead>
+        <tbody id="logTableBody">
+          <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px">Belum ada data yang diinput</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<div class="footer">
+  BPS Kabupaten Bangka Barat &nbsp;|&nbsp; DIPA Revisi ke-5 T.A. 2026 &nbsp;|&nbsp; Ditandatangani: M. Hendy Saputra, NIP. 198701192009121002 &nbsp;|&nbsp; Mentok, 9 April 2026
+</div>
+
+<script>
+const TEAMS = [
+  { id:'subbag',    name:'Subbag Umum',   pagu:3399099,  real:2107,  rencana:3399099,  color:'#1a56db' },
+  { id:'sosial',    name:'Tim Sosial',     pagu:567238,   real:255,   rencana:567238,   color:'#0e9f6e' },
+  { id:'produksi',  name:'Tim Produksi',   pagu:305553,   real:116,   rencana:305553,   color:'#d97706' },
+  { id:'distribusi',name:'Tim Distribusi', pagu:1124530,  real:618,   rencana:1124530,  color:'#7c3aed' },
+  { id:'nerwilis',  name:'Tim Nerwilis',   pagu:447262,   real:224,   rencana:447262,   color:'#0891b2' },
+  { id:'pti',       name:'Tim PTI',        pagu:75523,    real:21,    rencana:75523,    color:'#db2777' },
+];
+
+function fmt(n, div=1000000) {
+  if(n>=1000) return 'Rp '+(n/div/1000).toFixed(1)+' M';
+  return 'Rp '+Math.round(n/div)+' Jt';
+}
+function fmtRp(n) { return 'Rp '+n.toLocaleString('id-ID'); }
+function pct(real, pagu) { return Math.round(real*1000000/pagu*100); }
+
+function switchTab(id) {
+  document.querySelectorAll('.tab-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  const btns = document.querySelectorAll('.tab-btn');
+  const labels = ['overview','subbag','sosial','produksi','distribusi','nerwilis','pti','update'];
+  const idx = labels.indexOf(id);
+  if(idx>=0) btns[idx].classList.add('active');
+}
+
+function buildMainTable() {
+  const tb = document.getElementById('mainTableBody');
+  const teamColorMap = {subbag:'var(--subbag)',sosial:'var(--sosial)',produksi:'var(--produksi)',distribusi:'var(--distribusi)',nerwilis:'var(--nerwilis)',pti:'var(--pti)'};
+  let html = '';
+  TEAMS.forEach(t => {
+    const p = pct(t.real, t.pagu);
+    const sisa = t.pagu/1000000 - t.real;
+    const statusClass = p>=60?'status-on-track':p>=35?'status-warning':'status-critical';
+    const statusLabel = p>=60?'On Track':p>=35?'Perlu Perhatian':'Kritis';
+    html += `<tr>
+      <td><span class="team-badge" style="background:${t.color}22;color:${t.color}"><span class="badge-dot" style="background:${t.color}"></span>${t.name}</span></td>
+      <td class="right" style="font-weight:600">${fmt(t.pagu)}</td>
+      <td class="right">${fmt(t.pagu)}</td>
+      <td class="right" style="font-weight:700;color:${t.color}">${fmt(t.real*1000000)}</td>
+      <td class="right" style="color:var(--muted)">${Math.round(sisa)} Jt</td>
+      <td>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar"><div class="progress-bar-fill" style="width:${p}%;background:${t.color}"></div></div>
+          <span class="pct-label" style="color:${t.color}">${p}%</span>
+        </div>
+      </td>
+      <td><span class="status-chip ${statusClass}">${statusLabel}</span></td>
+    </tr>`;
+  });
+  const totalPagu = TEAMS.reduce((a,t)=>a+t.pagu,0);
+  const totalReal = TEAMS.reduce((a,t)=>a+t.real,0)*1000000;
+  const totalPct = Math.round(totalReal/totalPagu*100);
+  html += `<tr style="background:#f8fafc;font-weight:700">
+    <td>TOTAL</td>
+    <td class="right">Rp 5.919 Jt</td>
+    <td class="right">Rp 5.919 Jt</td>
+    <td class="right" style="color:var(--success)">Rp ${Math.round(totalReal/1000000)} Jt</td>
+    <td class="right">${Math.round((totalPagu-totalReal)/1000000)} Jt</td>
+    <td><div class="progress-bar-wrap"><div class="progress-bar"><div class="progress-bar-fill" style="width:${totalPct}%;background:var(--success)"></div></div><span class="pct-label">${totalPct}%</span></div></td>
+    <td><span class="status-chip status-on-track">On Track</span></td>
+  </tr>`;
+  tb.innerHTML = html;
+}
+
+function buildPieChart() {
+  const ctx = document.getElementById('pieChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: TEAMS.map(t=>t.name),
+      datasets: [{
+        data: TEAMS.map(t=>Math.round(t.pagu/1000000)),
+        backgroundColor: TEAMS.map(t=>t.color),
+        borderWidth: 3,
+        borderColor: '#ffffff',
+        hoverOffset: 8
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      cutout: '60%',
+      plugins: { legend: { display: false }, tooltip: {
+        callbacks: { label: (c)=>` ${c.label}: Rp ${c.raw} Jt (${((c.raw/5919)*100).toFixed(1)}%)` }
+      }}
+    }
+  });
+}
+
+function buildBarChart() {
+  const ctx = document.getElementById('barChart').getContext('2d');
+  const pcts = TEAMS.map(t=>pct(t.real, t.pagu));
+  const rem  = pcts.map(p=>100-p);
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: TEAMS.map(t=>t.name.replace('Tim ','')),
+      datasets: [
+        { label:'Terbayar (%)', data: pcts, backgroundColor: TEAMS.map(t=>t.color), borderRadius: 4, barPercentage:0.6 },
+        { label:'Sisa (%)',     data: rem,  backgroundColor: '#e2e8f0',              borderRadius: 4, barPercentage:0.6 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        x: { stacked: true, grid:{display:false}, ticks:{font:{size:11}} },
+        y: { stacked: true, max:100, grid:{color:'#f0f0f0'}, ticks:{callback:v=>v+'%',font:{size:11}} }
+      },
+      plugins: { legend:{ display:false }, tooltip:{
+        callbacks:{ label:(c)=>` ${c.dataset.label}: ${c.raw}%` }
+      }}
+    }
+  });
+}
+
+function buildMonthlyChart() {
+  const ctx = document.getElementById('monthlyChart').getContext('2d');
+  const months = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agt','Sep','Okt','Nov','Des'];
+  const plans = {
+    subbag:    [283,283,283,283,283,283,283,283,283,283,283,284],
+    sosial:    [20,  55, 60, 50, 40, 60, 50, 60, 55, 50, 45, 22],
+    produksi:  [15,  22, 28, 30, 28, 25, 22, 30, 28, 25, 22, 10],
+    distribusi:[50,  80,120,180,200,160,100,100,80, 30, 14,  10],
+    nerwilis:  [35,  38, 40, 40, 38, 38, 38, 40, 40, 38, 38, 14],
+    pti:       [4,   5,  6,  6,  7,  7,  7,  8,  8,  7,  6,  4],
+  };
+  const datasets = TEAMS.map(t => ({
+    label: t.name,
+    data: plans[t.id],
+    backgroundColor: t.color+'bb',
+    borderColor: t.color,
+    borderWidth: 1.5
+  }));
+  new Chart(ctx, {
+    type:'bar',
+    data:{ labels:months, datasets },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      scales:{
+        x:{ stacked:true, grid:{display:false}, ticks:{font:{size:11}} },
+        y:{ stacked:true, grid:{color:'#f0f0f0'}, ticks:{callback:v=>v+' Jt',font:{size:11}} }
+      },
+      plugins:{ legend:{
+        display:true, position:'bottom',
+        labels:{font:{size:10},padding:12,boxWidth:10,boxHeight:10}
+      }}
+    }
+  });
+}
+
+function simpanUpdate() {
+  const tim = document.getElementById('teamSelect');
+  const bulan = document.getElementById('bulanSelect').value;
+  const real = document.getElementById('realisasiInput').value;
+  const rencana = document.getElementById('rencanaBulDepan').value;
+  const ket = document.getElementById('keteranganInput').value;
+  if(!real) { alert('Masukkan jumlah realisasi terlebih dahulu.'); return; }
+  const now = new Date().toLocaleString('id-ID');
+  const tb = document.getElementById('logTableBody');
+  const emptyRow = tb.querySelector('tr td[colspan]');
+  if(emptyRow) emptyRow.parentElement.remove();
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td style="font-size:11px;color:var(--muted)">${now}</td>
+    <td><span style="font-weight:600">${tim.options[tim.selectedIndex].text}</span></td>
+    <td>${bulan}</td>
+    <td class="right" style="font-weight:600;color:var(--success)">Rp ${parseFloat(real).toLocaleString('id-ID')} Jt</td>
+    <td class="right">${rencana ? 'Rp '+parseFloat(rencana).toLocaleString('id-ID')+' Jt' : '-'}</td>
+    <td style="font-size:12px">${ket || '-'}</td>
+  `;
+  tb.insertBefore(tr, tb.firstChild);
+  document.getElementById('realisasiInput').value='';
+  document.getElementById('rencanaBulDepan').value='';
+  document.getElementById('keteranganInput').value='';
+  alert('Data berhasil disimpan!');
+}
+
+buildMainTable();
+buildPieChart();
+buildBarChart();
+buildMonthlyChart();
+</script>
+</body>
+</html>
